@@ -1,0 +1,462 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>File Monitoring | FileSentinel</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            font-family: Arial, sans-serif;
+        }
+
+        .dashboard-nav {
+            background: #0f172a;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-nav h2 {
+            color: #60a5fa;
+            margin: 0;
+        }
+
+        .dashboard-nav a {
+            color: white;
+            text-decoration: none;
+            margin-right: 20px;
+        }
+
+        .dashboard-nav button {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            color: #0f172a;
+            font-size: 30px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+        }
+
+        .monitor-card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.07);
+            border: 1px solid #e2e8f0;
+        }
+
+        .monitor-card h2 {
+            color: #1d4ed8;
+            margin-top: 0;
+        }
+
+        .monitor-card p {
+            color: #475569;
+        }
+
+        .file-form {
+            margin-top: 18px;
+        }
+
+        input[type="file"] {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 15px 0;
+            background: #f8fafc;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+
+        input[type="file"]::file-selector-button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin-right: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            background: #1d4ed8;
+        }
+
+        .primary-button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .primary-button:hover {
+            background: #1e40af;
+        }
+
+        .scan-button {
+            background: #0891b2;
+        }
+
+        .scan-button:hover {
+            background: #0e7490;
+        }
+
+        .success-message {
+            color: #15803d;
+            background: #dcfce7;
+            padding: 12px;
+            border-radius: 7px;
+        }
+
+        .error-message {
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 12px;
+            border-radius: 7px;
+        }
+
+        .result-message {
+            color: #1e40af;
+            background: #dbeafe;
+            padding: 12px;
+            border-radius: 7px;
+            margin-top: 15px;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .monitor-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 650px;
+        }
+
+        .monitor-table th {
+            background: #dbeafe;
+            color: #1e3a8a;
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid #93c5fd;
+        }
+
+        .monitor-table td {
+            background: #ffffff;
+            color: #1e293b;
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            overflow-wrap: anywhere;
+        }
+
+        .monitor-table tr:hover td {
+            background: #f1f5f9;
+        }
+
+        .status-unchanged {
+            color: #15803d;
+            background: #dcfce7;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .status-modified {
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+        }
+
+        @media (max-width: 650px) {
+            .dashboard-nav {
+                padding: 15px;
+            }
+
+            .dashboard-container {
+                margin: 20px auto;
+                padding: 0 12px;
+            }
+
+            .monitor-card {
+                padding: 17px;
+            }
+
+            .page-heading h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="dashboard-nav">
+
+        <h2>FileSentinel</h2>
+
+        <div>
+            <a th:href="@{/dashboard}">Dashboard</a>
+
+            <form th:action="@{/logout}" method="post"
+                  style="display:inline;">
+
+                <button type="submit">Logout</button>
+
+            </form>
+        </div>
+
+    </nav>
+
+
+    <main class="dashboard-container">
+
+        <div class="page-heading">
+
+            <h1>File Integrity Monitoring</h1>
+
+            <p>
+                Monitor your files, calculate SHA-256 hashes,
+                and detect unauthorized modifications.
+            </p>
+
+        </div>
+
+
+        <!-- Register File -->
+
+        <section class="monitor-card">
+
+            <h2>Register a File</h2>
+
+            <p>
+                Upload a file to calculate its SHA-256 hash
+                and save its original state.
+            </p>
+
+            <p th:if="${success}"
+               th:text="${success}"
+               class="success-message">
+            </p>
+
+            <p th:if="${error}"
+               th:text="${error}"
+               class="error-message">
+            </p>
+
+            <form th:action="@{/files/upload}"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="file-form">
+
+                <input type="file"
+                       name="file"
+                       required>
+
+                <button type="submit" class="primary-button">
+                    Upload and Calculate Hash
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- Scan Existing File -->
+
+        <section class="monitor-card">
+
+            <h2>Scan Existing File</h2>
+
+            <p>
+                Select a previously registered file to
+                verify whether it has been modified.
+            </p>
+
+            <form th:action="@{/files/scan}"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="file-form">
+
+                <input type="file"
+                       name="file"
+                       required>
+
+                <button type="submit"
+                        class="primary-button scan-button">
+                    Scan File
+                </button>
+
+            </form>
+
+            <p th:if="${scanResult}"
+               th:text="${scanResult}"
+               class="result-message">
+            </p>
+
+        </section>
+
+
+        <!-- Registered Files -->
+
+        <section class="monitor-card">
+
+            <h2>Registered Files</h2>
+
+            <p>
+                These are the files registered for integrity monitoring.
+            </p>
+
+            <div class="table-container">
+
+                <table class="monitor-table">
+
+                    <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th>SHA-256 Hash</th>
+                            <th>Registered Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="file : ${files}">
+
+                            <td th:text="${file.fileName}"></td>
+
+                            <td th:text="${file.sha256Hash}"></td>
+
+                            <td th:text="${#temporals.format(file.uploadedAt, 'dd-MM-yyyy HH:mm')}"></td>
+
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(files)}">
+                            <td colspan="3" class="empty-message">
+                                No files registered yet. Upload your first file!
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- Scan History -->
+
+        <section class="monitor-card">
+
+            <h2>Scan History</h2>
+
+            <p>
+                Review previous file integrity scan results.
+            </p>
+
+            <div class="table-container">
+
+                <table class="monitor-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>File Name</th>
+                            <th>Scan Status</th>
+                            <th>Current SHA-256 Hash</th>
+                            <th>Scanned At</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="history : ${scanHistory}">
+
+                            <td th:text="${history.monitoredFile.fileName}"></td>
+
+                            <td>
+                                <span th:if="${history.status == 'UNCHANGED'}"
+                                      class="status-unchanged">
+                                    UNCHANGED
+                                </span>
+
+                                <span th:if="${history.status == 'MODIFIED'}"
+                                      class="status-modified">
+                                    MODIFIED
+                                </span>
+                            </td>
+
+                            <td th:text="${history.currentHash}"></td>
+
+                            <td th:text="${#temporals.format(history.scannedAt, 'dd-MM-yyyy HH:mm:ss')}"></td>
+
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(scanHistory)}">
+
+                            <td colspan="4" class="empty-message">
+                                No scan history available yet.
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

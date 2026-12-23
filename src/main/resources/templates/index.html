@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FileSentinel | Secure Your Files</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Navbar */
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 7%;
+            background: #0f172a;
+        }
+
+        .logo {
+            color: #60a5fa;
+            text-decoration: none;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #60a5fa;
+        }
+
+        .nav-links .login-btn {
+            background: #2563eb;
+            color: white;
+            padding: 11px 22px;
+            border-radius: 7px;
+        }
+
+        .nav-links .login-btn:hover {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        /* Hero */
+
+        .hero {
+            min-height: 520px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 80px 20px;
+            background: linear-gradient(130deg, #0f172a, #1e3a8a, #2563eb);
+            color: white;
+        }
+
+        .tagline {
+            color: #93c5fd;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            font-size: 52px;
+            line-height: 1.2;
+            margin-bottom: 22px;
+            color: white;
+        }
+
+        .hero h1 span {
+            color: #93c5fd;
+        }
+
+        .description {
+            max-width: 680px;
+            font-size: 17px;
+            line-height: 1.8;
+            color: #dbeafe;
+            margin-bottom: 32px;
+        }
+
+        .primary-btn {
+            display: inline-block;
+            background: white;
+            color: #1d4ed8;
+            padding: 15px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: #dbeafe;
+            transform: translateY(-3px);
+        }
+
+        /* Features */
+
+        .features {
+            padding: 80px 7%;
+            text-align: center;
+        }
+
+        .section-label {
+            color: #2563eb;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .features h2,
+        .about h2 {
+            color: #0f172a;
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .section-description {
+            color: #64748b;
+            line-height: 1.7;
+            margin-bottom: 40px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 25px;
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 32px 25px;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            text-align: left;
+            box-shadow: 0 5px 18px rgba(15, 23, 42, 0.05);
+            transition: 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: #93c5fd;
+        }
+
+        .feature-icon {
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: #dbeafe;
+            font-size: 26px;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            color: #1e3a8a;
+            font-size: 19px;
+            margin-bottom: 13px;
+        }
+
+        .feature-card p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        /* About */
+
+        .about {
+            padding: 75px 20px;
+            text-align: center;
+            background: #eaf2ff;
+        }
+
+        .about-content {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .about p {
+            color: #475569;
+            font-size: 16px;
+            line-height: 1.9;
+        }
+
+        /* Footer */
+
+        footer {
+            background: #0f172a;
+            color: #cbd5e1;
+            padding: 25px 15px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 750px) {
+            .navbar {
+                padding: 18px 5%;
+                flex-wrap: wrap;
+                gap: 18px;
+            }
+
+            .nav-links {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+
+            .hero h1 {
+                font-size: 38px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .features h2,
+            .about h2 {
+                font-size: 26px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .nav-links {
+                gap: 12px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Navigation -->
+
+    <header>
+
+        <nav class="navbar">
+
+            <a href="/" class="logo">
+                🛡️ FileSentinel
+            </a>
+
+            <div class="nav-links">
+
+                <a href="#home">Home</a>
+
+                <a href="#features">Features</a>
+
+                <a href="#about">About</a>
+
+                <a th:href="@{/login}" class="login-btn">
+                    Login
+                </a>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+
+    <main>
+
+        <!-- Hero Section -->
+
+        <section class="hero" id="home">
+
+            <p class="tagline">
+                DETECT · MONITOR · PROTECT
+            </p>
+
+            <h1>
+                Secure Your Files.<br>
+                <span>Protect Your Data.</span>
+            </h1>
+
+            <p class="description">
+                Monitor file integrity, detect unauthorized
+                modifications and protect your important data
+                using secure SHA-256 hashing technology.
+            </p>
+
+            <a th:href="@{/login}" class="primary-btn">
+                Get Started &rarr;
+            </a>
+
+        </section>
+
+
+        <!-- Features Section -->
+
+        <section class="features" id="features">
+
+            <p class="section-label">
+                OUR CAPABILITIES
+            </p>
+
+            <h2>Powerful Security Features</h2>
+
+            <p class="section-description">
+                Everything you need to monitor and verify
+                the integrity of your important files.
+            </p>
+
+            <div class="feature-grid">
+
+                <article class="feature-card">
+
+                    <div class="feature-icon">🔐</div>
+
+                    <h3>SHA-256 Hashing</h3>
+
+                    <p>
+                        Generate unique cryptographic file
+                        fingerprints to identify unexpected
+                        changes in your data.
+                    </p>
+
+                </article>
+
+
+                <article class="feature-card">
+
+                    <div class="feature-icon">📁</div>
+
+                    <h3>File Monitoring</h3>
+
+                    <p>
+                        Register important files, save their
+                        original hashes and verify their
+                        integrity whenever needed.
+                    </p>
+
+                </article>
+
+
+                <article class="feature-card">
+
+                    <div class="feature-icon">🚨</div>
+
+                    <h3>Change Detection</h3>
+
+                    <p>
+                        Compare current file hashes with
+                        registered baselines to identify
+                        modified files.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- About Section -->
+
+        <section class="about" id="about">
+
+            <div class="about-content">
+
+                <p class="section-label">
+                    ABOUT OUR PROJECT
+                </p>
+
+                <h2>About FileSentinel</h2>
+
+                <p>
+                    FileSentinel is a Java-based file integrity
+                    monitoring application designed to help
+                    users identify unexpected changes to their
+                    important files.
+
+                    Using SHA-256 hashing, the application
+                    creates a digital fingerprint for registered
+                    files and compares it with later scans to
+                    detect modifications.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+
+    <footer>
+
+        <p>
+            &copy; 2026 FileSentinel.
+            Detect. Monitor. Protect.
+        </p>
+
+    </footer>
+
+</body>
+
+</html>
